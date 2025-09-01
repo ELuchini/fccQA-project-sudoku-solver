@@ -5,6 +5,7 @@ const { puzzlesAndSolutions } = require("../controllers/puzzle-strings.js");
 
 const aPuzzle = puzzlesAndSolutions[0][0];
 const aSolution = puzzlesAndSolutions[0][1];
+const regex = /^\d{81}$/; //Valid puzle string completed.
 let badPuzzle;
 
 const Solver = require("../controllers/sudoku-solver.js");
@@ -103,8 +104,8 @@ suite("Unit Tests", () => {
     });
 
     test("an invalid region (3x3 grid) placement", function () {
-      assert.isTrue(
-        solver.checkRegionPlacement(aPuzzle, "B", 2, 3),
+      assert.isFalse(
+        solver.checkRegionPlacement(aPuzzle, "B", 2, 2),
         "Check Region Placement"
       );
     });
@@ -113,13 +114,45 @@ suite("Unit Tests", () => {
   suite("Basics", function () {
     test("Valid puzzle strings pass the solver", function () {
       console.time("SolverTime");
+
       try {
-        assert.isTrue(solver.solve(aPuzzle), "Is a valid puzzle string");
+        let solvedPuzzle = solver.solve(aPuzzle);
+        assert.match(
+          solvedPuzzle,
+          regex,
+          "Solver returns a valid puzzle solved with a string of 81 digits (1-9)"
+        );
+        assert.strictEqual(
+          solvedPuzzle,
+          aSolution,
+          "Solver returns the expected solution for an valid puzzle"
+        );
+        if (solvedPuzzle === aSolution) {
+          console.log("It's the same!");
+        }
       } finally {
         console.timeEnd("SolverTime");
       }
     });
-    test("Invalid puzzle strings fail the solver", function () {});
-    test("Solver returns the expected solution for an incomplete puzzle", function () {});
+
+    test("Invalid puzzle strings fail the solver", function () {
+      let secBadPuzzle = ".".repeat(81);
+      assert.isFalse(
+        solver.solve(secBadPuzzle),
+        "Invalid puzzle strings fail the solver"
+      );
+    });
+
+    test("Solver returns the expected solution for an incomplete puzzle", function () {
+      let solvedPuzzle = solver.solve(aPuzzle);
+
+      // Primero, comprueba si el formato de la solución es correcto
+
+      assert.match(
+        solvedPuzzle,
+        regex,
+        "The solution should be a string of 81 digits (1-9)"
+      );
+    });
   });
 });

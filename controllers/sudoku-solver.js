@@ -91,63 +91,78 @@ class SudokuSolver {
 
   solve(puzzleString) {
     if (!this.validate(puzzleString)) return null;
-    const possibilities = [];
-    for (let i = 0; i < 81; i++) {
-      possibilities.push(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]));
-    }
+    //console.log(puzzleString);
 
-    for (let i = 1; i <= 9; i++) {
-      for (let j = 1; j <= 9; j++) {
-        const cellIndex = (i - 1) * 9 + j - 1;
+    let currentPuzzle = puzzleString;
+    let lastPuzzleState;
 
-        if (puzzleString[cellIndex] === ".") {
-          for (let k = 1; k <= 9; k++) {
-            const valueAsString = k.toString(); // Los métodos check... esperan un string
-            if (
-              !this.checkRowPlacement(
-                puzzleString,
-                this.rowName[i - 1],
-                j,
-                valueAsString
-              ) ||
-              !this.checkColPlacement(
-                puzzleString,
-                this.rowName[i - 1],
-                j,
-                valueAsString
-              ) ||
-              !this.checkRegionPlacement(
-                puzzleString,
-                this.rowName[i - 1],
-                j,
-                valueAsString
-              )
-            ) {
-              possibilities[cellIndex].delete(k);
+    // Sigue intentando mientras el puzzle no esté resuelto y se sigan haciendo cambios.
+    while (currentPuzzle.includes(".")) {
+      lastPuzzleState = currentPuzzle; // Guarda el estado antes de la pasada
+      const possibilities = Array(81)
+        .fill(null)
+        .map(() => new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]));
 
-              if (possibilities[cellIndex].size === 1) {
-                // ADVERTENCIA: Los strings son inmutables en JS. Esta línea no modificará puzzleString.
-                // Necesitarás refactorizar esto para construir un nuevo string o usar un array.
-                // puzzleString[cellIndex] = [...possibilities[cellIndex]][0];
-                puzzleString = this.replaceVal(
-                  puzzleString,
-                  cellIndex,
-                  [...possibilities[cellIndex]][0]
-                );
-                i = 0;
-                j = 0;
-                break;
+      for (let i = 1; i <= 9; i++) {
+        for (let j = 1; j <= 9; j++) {
+          const cellIndex = (i - 1) * 9 + (j - 1);
+
+          if (currentPuzzle[cellIndex] === ".") {
+            for (let k = 1; k <= 9; k++) {
+              const valueAsString = k.toString(); // Los métodos check... esperan un string
+              if (
+                !this.checkRowPlacement(
+                  currentPuzzle,
+                  this.rowName[i - 1], // row
+                  j,
+                  valueAsString
+                ) ||
+                !this.checkColPlacement(
+                  currentPuzzle,
+                  this.rowName[i - 1], // row
+                  j,
+                  valueAsString
+                ) ||
+                !this.checkRegionPlacement(
+                  currentPuzzle,
+                  this.rowName[i - 1], // row
+                  j,
+                  valueAsString
+                )
+              ) {
+                possibilities[cellIndex].delete(k); //reduce the possibilities for that cell.
+
+                if (possibilities[cellIndex].size === 1) {
+                  currentPuzzle = this.replaceVal(
+                    currentPuzzle,
+                    cellIndex,
+                    [...possibilities[cellIndex]][0]
+                  );
+                  //Reset search, because changing a cell changes conditions.
+                  i = 0;
+                  j = 0;
+                  break;
+                }
               }
             }
+          } else {
+            possibilities[cellIndex] = currentPuzzle[cellIndex];
           }
-        } else {
-          possibilities[cellIndex] = puzzleString[cellIndex];
         }
       }
+
+      // Si después de una pasada completa no cambió nada, el puzzle está atascado.
+      if (lastPuzzleState === currentPuzzle) {
+        console.log("Puzzle atascado");
+        console.log(`Last P: ${lastPuzzleState}`);
+        console.log(possibilities);
+        return false; // No se puede resolver con esta lógica
+      }
     }
-    console.log(possibilities);
-    console.log(puzzleString);
-    return false;
+
+    // Si salimos del bucle while, es porque ya no hay '.', así que está resuelto.
+    console.log(`Current P: ${currentPuzzle}`);
+    return currentPuzzle;
   }
 
   replaceVal(puzzleString, cellIndex, value) {
@@ -155,7 +170,7 @@ class SudokuSolver {
       puzzleString.slice(0, cellIndex) +
       value +
       puzzleString.slice(cellIndex + 1);
-    console.log(tempPString);
+    console.log(`Temp P String replaceVal: ${tempPString}`);
     return tempPString;
   }
 }
