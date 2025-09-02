@@ -13,30 +13,16 @@ class SudokuSolver {
     } else if (puzzleString) {
       for (let i = 0; i < puzzleString.length; i++) {
         if (puzzleString[i] !== ".") {
-          let col = (i % 9) + 1;
-          let row = this.rowName[Math.floor(i / 9)];
+          const value = puzzleString[i];
+          const col = (i % 9) + 1;
+          const row = this.rowName[Math.floor(i / 9)];
+
           console.log(`Test: ${puzzleString[i]} Row: ${row} Col: ${col}`);
-          if (
-            !this.checkRowPlacement(
-              puzzleString,
-              row, // row
-              col,
-              puzzleString[i]
-            ) ||
-            !this.checkColPlacement(
-              puzzleString,
-              row, // row
-              col,
-              puzzleString[i]
-            ) ||
-            !this.checkRegionPlacement(
-              puzzleString,
-              row, // row
-              col,
-              puzzleString[i]
-            )
-          ) {
-            console.log("Conflict detected");
+          const conflicts = this._getConflicts(puzzleString, row, col, value);
+
+          if (conflicts) {
+            // Si `_getConflicts` devuelve un arreglo (valor "truthy"), significa que hay un conflicto.
+            console.log(`Conflict found: ${JSON.stringify(conflicts)}`);
             return null;
           }
         }
@@ -46,14 +32,13 @@ class SudokuSolver {
     //return regex.test(puzzleString);
   }
 
-  // Valid Format of response of check placement:
-  // { "valid": false, "conflict": [ "row", "column", "region" ] }
-  // { "valid": false, "conflict": [ "row", "region" ] }
-  // { "valid": true }
-
   checkRowPlacement(puzzleString, row, column, value) {
     //if (!this.validate(puzzleString)) return null;
-    let rowIndex = this.rowName.findIndex((element) => element === row);
+    column = parseInt(column);
+    row = row.toLowerCase();
+    let rowIndex = this.rowName.findIndex(
+      (element) => element.toLowerCase() === row
+    );
     let arrRow;
 
     arrRow = puzzleString.slice(rowIndex * 9, rowIndex * 9 + 9);
@@ -71,11 +56,15 @@ class SudokuSolver {
 
   checkColPlacement(puzzleString, row, column, value) {
     //if (!this.validate(puzzleString)) return null;
+    column = parseInt(column);
+    row = row.toLowerCase();
     let arrColumn = "";
-    let rowIndex = this.rowName.findIndex((element) => element === row);
+    let rowIndex = this.rowName.findIndex(
+      (element) => element.toLowerCase() === row
+    );
 
     for (let i = 0; i < 9; i++) {
-      if (i === rowIndex) {
+      if (i == rowIndex) {
         continue;
       }
       arrColumn += puzzleString[i * 9 + column - 1];
@@ -93,8 +82,12 @@ class SudokuSolver {
 
   checkRegionPlacement(puzzleString, row, column, value) {
     //if (!this.validate(puzzleString)) return null;
+    column = parseInt(column);
+    row = row.toLowerCase();
     let arrRegion;
-    let rowIndex = this.rowName.findIndex((element) => element === row);
+    let rowIndex = this.rowName.findIndex(
+      (element) => element.toLowerCase() === row
+    );
     let regionRowStart = Math.floor(rowIndex / 3) * 3;
     let regionColStart = Math.floor((column - 1) / 3) * 3;
 
@@ -120,6 +113,29 @@ class SudokuSolver {
     return true;
   }
 
+  _getConflicts(puzzleString, row, column, value) {
+    // Valid Format of response of check placement:
+    // { "valid": false, "conflict": [ "row", "column", "region" ] }
+    // { "valid": false, "conflict": [ "row", "region" ] }
+    // { "valid": true }
+    const conflicts = [];
+    if (!this.checkRowPlacement(puzzleString, row, column, value)) {
+      conflicts.push("row");
+    }
+    if (!this.checkColPlacement(puzzleString, row, column, value)) {
+      conflicts.push("column");
+    }
+    if (!this.checkRegionPlacement(puzzleString, row, column, value)) {
+      conflicts.push("region");
+    }
+
+    if (conflicts.length > 0) {
+      return conflicts;
+    }
+
+    return false;
+  }
+
   solve(puzzleString) {
     if (!this.validate(puzzleString)) return null;
     //console.log(puzzleString);
@@ -141,26 +157,14 @@ class SudokuSolver {
           if (currentPuzzle[cellIndex] === ".") {
             for (let k = 1; k <= 9; k++) {
               const valueAsString = k.toString(); // Los métodos check... esperan un string
-              if (
-                !this.checkRowPlacement(
-                  currentPuzzle,
-                  this.rowName[i - 1], // row
-                  j,
-                  valueAsString
-                ) ||
-                !this.checkColPlacement(
-                  currentPuzzle,
-                  this.rowName[i - 1], // row
-                  j,
-                  valueAsString
-                ) ||
-                !this.checkRegionPlacement(
-                  currentPuzzle,
-                  this.rowName[i - 1], // row
-                  j,
-                  valueAsString
-                )
-              ) {
+              const conflict = this._getConflicts(
+                currentPuzzle,
+                this.rowName[i - 1],
+                j,
+                valueAsString
+              );
+
+              if (conflict) {
                 possibilities[cellIndex].delete(k); //reduce the possibilities for that cell.
 
                 if (possibilities[cellIndex].size === 1) {
@@ -184,7 +188,7 @@ class SudokuSolver {
 
       // Si después de una pasada completa no cambió nada, el puzzle está atascado.
       if (lastPuzzleState === currentPuzzle) {
-        console.log("Puzzle atascado");
+        console.log("Puzzle stuck!");
         console.log(`Last P: ${lastPuzzleState}`);
         console.log(possibilities);
         return false; // No se puede resolver con esta lógica

@@ -8,13 +8,38 @@ module.exports = function (app) {
   app.route("/api/check").post((req, res) => {
     console.log(`REQ BODY: ${JSON.stringify(req.body)}`);
     const { puzzle, coordinate, value } = req.body;
+
     if (!puzzle || !coordinate || !value) {
       return res.json({ error: "Required field(s) missing" });
-    } else if (puzzle.length !== 81) {
+    }
+    if (puzzle.length !== 81) {
       return res.json({ error: "Expected puzzle to be 81 characters long" });
     }
+    if (/[^1-9.]/.test(puzzle)) {
+      return res.json({ error: "Invalid characters in puzzle" });
+    }
+    if (!/^[A-I][1-9]$/i.test(coordinate)) {
+      return res.json({ error: "Invalid coordinate" });
+    }
+    if (!/^[1-9]$/.test(value)) {
+      return res.json({ error: "Invalid value" });
+    }
+
+    const r = coordinate.charAt(0);
+    const c = coordinate.charAt(1);
+    console.log(`Coordinate is ${r}, ${c}`);
+    const checkConflicts = solver._getConflicts(puzzle, r, c, value);
+    if (checkConflicts) {
+      console.log(JSON.stringify(checkConflicts));
+      return res.json({ valid: false, conflict: checkConflicts });
+    }
+
     res.json({ valid: true }); //To make rapid testing web.
     //const response = solver(puzzle, coordinate, value);
+    // Valid Format of response of check placement:
+    // { "valid": false, "conflict": [ "row", "column", "region" ] }
+    // { "valid": false, "conflict": [ "row", "region" ] }
+    // { "valid": true }
   });
 
   app.route("/api/solve").post((req, res) => {

@@ -44,15 +44,19 @@ suite("Unit Tests", () => {
       //   console.log(solver.checkRowPlacement(aPuzzle, "B", 2, 5));
       assert.isTrue(
         solver.checkRowPlacement(aPuzzle, "B", 2, 5),
-        "Check Row Placement"
+        "Check Row Placement Alternative 1"
       ); //Value 5 in B2 is valid for row, but its invalid for region.
       assert.isTrue(
         solver.checkRowPlacement(aPuzzle, "D", 4, 5),
-        "Check Row Placement"
+        "Check Row Placement Alternative 2"
       );
       assert.isTrue(
         solver.checkRowPlacement(aPuzzle, "F", 6, 5),
-        "Check Row Placement"
+        "Check Row Placement Alternative 3"
+      );
+      assert.isTrue(
+        solver.checkRowPlacement(aPuzzle, "f", "6", "5"),
+        "Check Row Placement - Uppercase / Lowercase - String / Number"
       );
     });
 
@@ -84,6 +88,10 @@ suite("Unit Tests", () => {
           solver.checkColPlacement(aPuzzle, "H", 1, 5),
           "Check Column Placement"
         );
+        assert.isTrue(
+          solver.checkColPlacement(aPuzzle, "h", "1", "5"),
+          "Check Column Placement - Uppercase / Lowercase - String / Number"
+        );
       } finally {
         console.timeEnd("checkColP");
       }
@@ -100,6 +108,10 @@ suite("Unit Tests", () => {
       assert.isTrue(
         solver.checkRegionPlacement(aPuzzle, "B", 2, 3),
         "Check Region Placement"
+      );
+      assert.isTrue(
+        solver.checkRegionPlacement(aPuzzle, "b", "2", "3"),
+        "Check Region Placement - Uppercase / Lowercase - String / Number"
       );
     });
 
@@ -154,6 +166,26 @@ suite("Unit Tests", () => {
         regex,
         "The solution should be a string of 81 digits (1-9)"
       );
+    });
+  });
+
+  suite("Eduardo, debugging", function () {
+    test("Test 8: check falla con column", function () {
+      const testPuzle =
+        "..9..5.1.85.4....2432......1...69.83.9.....6.62.71...9......1945....4.37.4.3..6..";
+      const resultJson = ["row", "column"];
+      const solverRes = solver._getConflicts(testPuzle, "A", 1, "1"); //Determinar tipos en checks.
+      console.log(
+        JSON.stringify(solverRes) +
+          " " +
+          typeof solverRes +
+          " vs " +
+          JSON.stringify(resultJson) +
+          " " +
+          typeof resultJson +
+          "."
+      );
+      assert.deepEqual(solverRes, resultJson, "Comprobación valor salida.");
     });
   });
 });
