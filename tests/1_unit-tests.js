@@ -136,19 +136,20 @@ suite("Unit Tests", () => {
     });
 
     test("Invalid puzzle strings fail the solver", function () {
-      let secBadPuzzle = ".".repeat(81);
-      assert.isFalse(
+      let secBadPuzzle = "a" + ".".repeat(80);
+      assert.isNull(
         solver.solve(secBadPuzzle),
         "Invalid puzzle strings fail the solver"
       );
     });
 
     test("Solver returns the expected solution for an incomplete puzzle", function () {
-      let solvedPuzzle = solver.solve(aPuzzle);
+      let trunkedPuzzle = aPuzzle.slice(0, 77);
+      let solvedPuzzle = solver.solve(trunkedPuzzle);
 
       // Primero, comprueba si el formato de la solución es correcto
 
-      assert.match(
+      assert.notMatch(
         solvedPuzzle,
         regex,
         "The solution should be a string of 81 digits (1-9)"

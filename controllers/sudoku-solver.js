@@ -8,11 +8,42 @@ class SudokuSolver {
   validate(puzzleString) {
     //genero un regex para validar la puzzleString. Esta debe contener 81 caracteres, solo se admiten números entre 1-9 y el punto ".".
     const regex = /^[1-9.]{81}$/;
-    /* if (!regex.test(puzzleString)) {
+    if (!regex.test(puzzleString)) {
       return false;
+    } else if (puzzleString) {
+      for (let i = 0; i < puzzleString.length; i++) {
+        if (puzzleString[i] !== ".") {
+          let col = (i % 9) + 1;
+          let row = this.rowName[Math.floor(i / 9)];
+          console.log(`Test: ${puzzleString[i]} Row: ${row} Col: ${col}`);
+          if (
+            !this.checkRowPlacement(
+              puzzleString,
+              row, // row
+              col,
+              puzzleString[i]
+            ) ||
+            !this.checkColPlacement(
+              puzzleString,
+              row, // row
+              col,
+              puzzleString[i]
+            ) ||
+            !this.checkRegionPlacement(
+              puzzleString,
+              row, // row
+              col,
+              puzzleString[i]
+            )
+          ) {
+            console.log("Conflict detected");
+            return null;
+          }
+        }
+      }
     }
-    return true; */
-    return regex.test(puzzleString);
+    return true;
+    //return regex.test(puzzleString);
   }
 
   // Valid Format of response of check placement:
@@ -133,7 +164,7 @@ class SudokuSolver {
                 possibilities[cellIndex].delete(k); //reduce the possibilities for that cell.
 
                 if (possibilities[cellIndex].size === 1) {
-                  currentPuzzle = this.replaceVal(
+                  currentPuzzle = this._replaceVal(
                     currentPuzzle,
                     cellIndex,
                     [...possibilities[cellIndex]][0]
@@ -165,7 +196,7 @@ class SudokuSolver {
     return currentPuzzle;
   }
 
-  replaceVal(puzzleString, cellIndex, value) {
+  _replaceVal(puzzleString, cellIndex, value) {
     let tempPString =
       puzzleString.slice(0, cellIndex) +
       value +
